@@ -676,16 +676,47 @@ timestamped tracks, interleave segments — never overlapping).
     Google Chat renders a dead octet-stream file. Filed upstream for auto-detect.
   - Took the **recorder half only** — the Phase 1 in-app tour was deferred; this
     adopter wanted the verification engine, not the onboarding experience.
+- **AgentPress** (8th, 2026-06-11) — a different CATEGORY: not a React app that
+  transplanted Walkabout, but **the WP "your site demos itself" embed realised**
+  (the roadmap line below). AgentPress builds WordPress sites for SMEs; it now
+  ships the tour + Guide on every built site, generated from what the build
+  already knows. The firsts that make it the reference for a vanilla-JS / WP /
+  multi-page adopter:
+  - **The build EMITS the tour** — no hand-authoring. `BuildSiteWorkflow`
+    projects its sitemap + section copy + brand voice + the existing build-
+    narration engine into a `tour-config.json` + a grounded `knowledge.md` in
+    R2. The narration engine written to narrate the BUILD to the owner, pointed
+    outward, narrates the SITE to a visitor. The cheap config is emitted every
+    build; the ElevenLabs voice render is an opt-in owner action (cost control).
+  - **No framework on the client** — a ~500-line vanilla-JS port of `Tour.tsx`
+    + `Assist.tsx` (DOM + `<audio>` + cues JSON), injected by a WP theme that
+    reads an option the build sets. Confirms the pattern doc's "nothing here
+    needs React".
+  - **Multi-PAGE, not SPA** — a WP site is real pages, so tour state lives in
+    `sessionStorage` and resumes on each page load; auto-advance is a genuine
+    `location.assign`. **New caveat the SPA adopters never hit:** cross-page
+    auto-advance loses the autoplay user-gesture, so Safari opens step 2+ paused
+    until one tap (Chrome usually continues via media-engagement). Degrade
+    gracefully (open paused, play button visible); within-page playback is
+    hands-free. Anchors resolve at runtime — cue `slug-k` → the k-th top-level
+    `.entry-content` section — so no per-page data-attr stamping.
+  - **Assets served centrally** from one Cloudflare Worker + R2 (the multi-
+    tenant model the roadmap predicted), keyed by a `siteId` (sanitised host).
+    The Guide is grounded in the per-site `knowledge.md`; every visitor question
+    is logged, and the SME reads THEIR OWN leads via a per-site token
+    (SHA-256(siteId+adminKey)) — no shared secret on the client site.
+  - **The owner controls it from wp-admin** — a "Site Guide" page: Turn on
+    (renders the voice + enables), Turn off, re-record, and the question log.
+    The build leaves it ready-but-off; one click makes it live.
 
 ## Where it's going next
 
-- **Vanilla-JS embed for WordPress / any site** (Jez 2026-06-11: "baking
-  this into other apps maybe even wp sites"). Nothing in the pattern needs
-  React — it's DOM + `<audio>` + a cues JSON. A single `<script>` tag +
-  `tour-config.json` + MP3s would run on any site; the ask-agent half needs
-  a backend, which could be ONE multi-tenant Cloudflare Worker serving the
-  guide for many client sites. Potential Jezweb product: "your site demos
-  itself".
+- **Vanilla-JS embed for WordPress / any site** — ✅ REALISED by AgentPress
+  (8th adopter, 2026-06-11): DOM + `<audio>` + cues JSON, injected by a WP
+  theme, assets from ONE multi-tenant Cloudflare Worker + R2, the tour generated
+  by the site builder itself. "Your site demos itself" shipped. Next step for it:
+  a standalone `<script>`-tag embed for non-AgentPress sites (the same runtime,
+  pointed at a hosted config), and answers-that-navigate (below).
 - **Answers that can navigate**: teach the ask-agent to return an optional
   action with its answer (`navigate:/runs` or `tour:3`), rendered as a
   "Show me" button. Conversation-driven navigation without an agent
