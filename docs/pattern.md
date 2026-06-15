@@ -428,6 +428,73 @@ Adopter wrinkles worth banking (from the clinical-app adopter):
   inline video preview. (Filed upstream for an auto-detect fix; the explicit
   type is the stopgap.)
 
+## Gate the proof: blind-audit the clip before you trust it
+
+The verification use above hands you a clip and calls it proof. But a clip is
+only proof if its pixels actually show the claimed outcome — and a clip that
+*looks* like a demo is not the same as a clip that *shows the thing happening*.
+A recording can run against a build where the fix isn't applied, land on the
+wrong screen, or end on a state that quietly contradicts its own narration. A
+proof artifact therefore needs its own verification before anyone trusts it or
+forwards it to a reviewer.
+
+The gate: before the clip is shared, run a **blind audit**. Hand an independent
+reviewer — a fresh agent with no access to the code, told only the CLAIM the
+clip is supposed to demonstrate — the video and nothing else. It samples frames
+across the duration, reads them, and judges whether the pixels support the FULL
+claim end to end. Default verdict is FAIL; it passes only if it can cite the
+frames that show the whole claim. Skeptical by construction: a claim of
+"blocked" that ends on a success page fails on sight.
+
+This has teeth — verified, not assumed. In a blind two-clip test the auditor
+PASSED a clip whose claim was true (a single control completing a multi-step
+action and then reversing it: progress shown going empty → complete → reopen →
+empty, frame by frame) and FAILED a clip handed a deliberately FALSE claim
+("submission is now blocked") because the clip's terminal frame was a
+success/confirmation page — the exact state the claim said should not be
+reached. It caught the contradiction on the final frame without being told
+which clip was which.
+
+Trust a proof only when **three independent things agree**:
+
+1. **The journey shows precondition → action → outcome** — not just the
+   outcome (see weakness 1).
+2. **The harness asserts the real state** — `--check` plus a state/DB
+   assertion, so the backend actually did the thing.
+3. **The blind audit confirms the pixels match the claim**, including the final
+   frame.
+
+Belt, braces, and an independent skeptic. Where the audit is weak — and how to
+cover each (these are what keep the gate honest rather than theatre):
+
+- **An audit reads outcomes, not preconditions.** It can confirm "ended on the
+  success page" but cannot, on its own, confirm the SETUP matched the claim —
+  that the required field was actually left blank, that submit was actually
+  pressed. A clip could skip the controlled condition entirely and be judged
+  only on its ending. Fix: put the precondition ON CAMERA. Show the empty field
+  and the deliberate submit click, so the audit sees the condition, not just the
+  result.
+- **Proving the ABSENCE of a transient state needs dense sampling.** A
+  validation flash under a second can fall between evenly-spaced frames, so "I
+  didn't see an error" is weak evidence. Always sample the final second, and
+  prefer positive evidence ("I saw the blocked state") over negative ("no error
+  appeared"). For the absent-state half of a claim, lean on the harness
+  assertion, not the pixels.
+- **Pixels verify what the VIDEO shows, not what the SYSTEM did.** A front-end
+  can paint a state the backend never committed; the camera can't tell a real
+  app from a mock. The audit therefore complements, never replaces, the state
+  assertion in piece 2. Run both.
+
+The payoff: a reviewer or stakeholder watches a short, already-verified clip and
+signs off, instead of re-checking by hand and hoping. The handoff flips from
+"it's fixed, please re-test" to "it's fixed, here's the two-minute proof I've
+already audited". And because the journey resolves role-based locators, the same
+artifact is still an accessibility check for free.
+
+Banked 2026-06-15 from a blind two-clip discrimination test (one true claim, one
+planted-false): the gate passed the true clip and caught the false one on its
+terminal frame.
+
 ## Lineage — what the predecessors taught
 
 Two earlier Jezweb skills attempted narrated demo videos and were retired in

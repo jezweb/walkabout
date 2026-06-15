@@ -161,6 +161,14 @@ visible; `volumedetect` a narration window to confirm audio landed. Then
 ship the promo MP4 in the app's static assets with a `<video controls>`
 player on its how-it-works page.
 
+When a clip is **proof of a fix** rather than promo (a reviewer or client will
+trust it), gate it: before sharing, run a **blind audit** — an independent
+agent, told only the claim, samples frames and must find the pixels that show
+the whole claim or it FAILs. Trust the clip only when the journey shows
+precondition→action→outcome, the harness asserts the real state, AND the blind
+audit confirms the pixels. Full pattern + the proven weaknesses in
+`docs/pattern.md` → "Gate the proof".
+
 ## When you're done
 
 - Add the app to the Adopters list in `docs/pattern.md`, with anything new
