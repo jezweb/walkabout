@@ -9,6 +9,16 @@ app carries its own demo, narrated consistently, never distracted.
 > every gotcha earned in production. The working files live in this repo's
 > `templates/`; the Claude Code skill is `skill/SKILL.md`.
 
+> **⚠ Contributing back? Anonymise first — this is a PUBLIC repo.** When you
+> improve Walkabout from work on a real app, contribute the GENERALISABLE
+> pattern only. Never commit project or client specifics: no client/company
+> names, no internal product names, no hostnames/URLs, account or zone IDs,
+> tokens, secrets, real emails, file paths, schema/table names, or anything
+> that identifies whose app it was. Anonymise to the shape ("a Cloudflare
+> Workers BI app", "a private healthcare client", "a shadcn host") — exactly as
+> the Adopters list already does. The lesson is the gift; the client's identity
+> is not yours to share.
+
 ## Canonical source + prerequisites (cold-start)
 
 The working files are in this repo's `templates/` (lifted from FieldProof,
@@ -355,6 +365,24 @@ one Walkabout spec answers both:
 - **The recorded clip is the proof.** Narrated, it's the artifact you hand QA
   or the client: "here's the fix working, on prod, today". In a trust-repair
   situation a showable 30-second clip beats any amount of "it's fixed, honest".
+- **Audit your OWN proof before you share it.** The clip is only evidence if it
+  actually shows the fix — so the agent that records is also the agent that
+  checks: extract frames at the cue offsets (`ffmpeg -ss N -frames:v 1`), look
+  at them with a vision model (right page? the changed thing visibly changed?),
+  `volumedetect` a narration window. Only post if it passes. This catches the
+  embarrassing failure where the action didn't land, the page didn't scroll to
+  the subject, or the "fixed" surface is unchanged — a misleading proof is worse
+  than none.
+- **Pick the medium for the change — video isn't always the strongest proof.**
+  Video wins for multi-step FLOWS (do X, then Y, then the result appears). But a
+  SUBTLE VISUAL DIFF — a hover-cursor colour, a 1px legend shift, a tooltip
+  restyle — is proven far better by a **before/after still pair** (old vs new,
+  same frame) than by a clip, where the eye has nothing to compare against and
+  the subtlety is lost in motion. Lived on a Recharts-charted analytics
+  dashboard: a hover-cursor fix read crisply as two stills and weakly as a 40s video. Reach for the demo
+  recorder when there's a journey to show; reach for paired stills when the
+  delta is small and static. Same auth + Playwright harness produces both
+  (`page.screenshot()` after a hover/scroll).
 
 One spec, both jobs: a regression check that fails the build if the journey
 breaks, and a shareable proof you attach to the ticket or send to the client.
@@ -381,6 +409,19 @@ Adopter wrinkles worth banking (from the clinical-app adopter):
 - **better-auth cookie apps**: capture a Playwright `storageState` once (sign in
   as the seeded test user, save the session JSON, gitignore it) and reuse it for
   headless `--check` and record runs. Same shape as the OAuth adopters above.
+- **If the app has a token-gated test-signin endpoint, mint the storageState
+  headlessly — no human sign-in at all.** Many apps expose a prod-gated
+  `POST /api/test/signin` (header token + an allow-listed test email) that
+  returns a session token in its JSON body. A ~40-line `make-auth-state.mjs`
+  (template in this repo) POSTs to it, then writes the token into a Playwright
+  `storageState` as an `httpOnly` cookie — which Playwright CAN set, unlike
+  in-page JS. Now auth-state regenerates on demand (sessions expire; a manual
+  sign-in every few hours doesn't survive an autonomous loop), and the same
+  recipe drives the CF Browser-Rendering screenshot path too. Bonus: seed a
+  `localStorage` flag in the storageState `origins` to **suppress the app's own
+  first-run onboarding/tour offer**, so it doesn't clutter the recording
+  (`origins: [{ origin, localStorage: [{ name: 'app:tour', value: 'done' }] }]`).
+  Proven on a Cloudflare Workers BI app (test-signin → storageState, role-scoped).
 - **Sharing the clip to Google Chat**: set the MIME type on upload (`curl -F
   "file=@clip.mp4;type=video/mp4"`) or Chat stores it as
   `application/octet-stream` and shows a dead, un-playable file instead of an

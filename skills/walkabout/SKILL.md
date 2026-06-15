@@ -165,5 +165,12 @@ player on its how-it-works page.
 
 - Add the app to the Adopters list in `docs/pattern.md`, with anything new
   you learned (gotchas earned there compound across every future adopter).
+  **This is a PUBLIC repo — anonymise.** Contribute the generalisable pattern
+  only; never commit project/client specifics (client or company names,
+  internal product names, hostnames/URLs, account/zone IDs, tokens, secrets,
+  real emails, file paths, schema/table names). Describe the app by its shape
+  ("a Cloudflare Workers BI app", "a private healthcare client", "a shadcn
+  host"), as the Adopters list already does. The lesson is the gift; the
+  client's identity is not yours to share.
 - Tell the owner the one-command re-record story: app changed → re-run the
   script → fresh video. Stale demos are now a choice.
