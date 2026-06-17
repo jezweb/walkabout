@@ -163,6 +163,19 @@ hover-and-pause on the target before clicking** — otherwise the click fires st
 and there's no clean, croppable moment of "here's what you press". Edit steps show the *change*; nav
 steps must show the *click*.
 
+**Give the click a visible cursor — and inject it into the target's own frame (WPTutor, 2026-06-17):**
+headless screencast renders **no mouse pointer**, so even a hover-pause shows nothing pointing at the
+target. Inject a synthetic ring + arrow cursor on the element, hold a beat, pulse, then act — now the
+"press here" moment is real. The trap that cost the most: **a top-document overlay gets painted OVER by
+any content `<iframe>`** (an Elementor/canvas preview), losing the stacking war even at max z-index
+(`elementFromPoint` returns the iframe). Inject the overlay into **the same frame/document as the
+target** and position it from that element's frame-local `getBoundingClientRect`. Then **record the
+target's viewport box and auto-crop the GIF to it** — the crop follows the action wherever it lands, so
+you stop guessing fixed crop regions per step. For nav steps, ring the *real source link* on the current
+page, then navigate. Caveat: actions fire on a **fixed narration clock**, so a slow SPA load drifts the
+visual behind the audio (re-record for a fast load); full-width targets ring as a wide band, not a
+spotlight — compact targets read best.
+
 Verify by inspection, not by exit code: extract frames at known offsets
 (`ffmpeg -ss N -frames:v 1`) and LOOK at them — right page, spotlight/action
 visible; `volumedetect` a narration window to confirm audio landed. Then
