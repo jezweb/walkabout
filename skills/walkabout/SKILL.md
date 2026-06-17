@@ -155,6 +155,14 @@ Also set `STEPS` in `record-tour.mjs` to the app's step count (it's hardcoded).
   (390×844 → 9:16 Shorts). The same specs yield GIF slices and
   reproducible screenshots for written guides.
 
+**Make the change visible (earned on WPTutor, 2026-06):** a static screenshot of a *small* change
+reads poorly — the eye can't find what moved. For any step where something changes, prefer a **GIF**
+(motion shows it) and **crop the GIF to the action region** so the change FILLS the frame instead of
+being a few pixels in a busy UI. And the subtle one: **navigation/click steps need the recorder to
+hover-and-pause on the target before clicking** — otherwise the click fires straight into a page load
+and there's no clean, croppable moment of "here's what you press". Edit steps show the *change*; nav
+steps must show the *click*.
+
 Verify by inspection, not by exit code: extract frames at known offsets
 (`ffmpeg -ss N -frames:v 1`) and LOOK at them — right page, spotlight/action
 visible; `volumedetect` a narration window to confirm audio landed. Then
