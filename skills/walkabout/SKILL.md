@@ -176,6 +176,15 @@ page, then navigate. Caveat: actions fire on a **fixed narration clock**, so a s
 visual behind the audio (re-record for a fast load); full-width targets ring as a wide band, not a
 spotlight — compact targets read best.
 
+**Two more GIF lessons (WPTutor, 2026-06-18):** (1) **A looping GIF gives no sense of where it starts** —
+bake a thin progress bar along the bottom that sweeps left→right and snaps back at the loop, so the viewer
+can tell the beginning. Slow playback a touch (`setpts 1.3`) and sample more frames (≈12fps) so the action
+is followable, not a blur. (2) **Don't let a loading splash fill a step's GIF** — when the app is still
+loading as the step's narration fires, the GIF catches the spinner. Stamp the video-time the ring actually
+drew (it only fires once the target is ready) and **anchor the GIF's start on that**, not the narration
+offset, so the pre-ring loading frames fall outside the clip; a min-duration covers the case where the load
+drifted the action so late its window collapsed.
+
 Verify by inspection, not by exit code: extract frames at known offsets
 (`ffmpeg -ss N -frames:v 1`) and LOOK at them — right page, spotlight/action
 visible; `volumedetect` a narration window to confirm audio landed. Then
