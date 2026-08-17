@@ -517,6 +517,29 @@ timestamped tracks, interleave segments — never overlapping).
 
 ## Adopters
 
+- **Stayproof** (2026-08-17, supervisor + cleaner tours) — three lessons from
+  Jez's video-review pass, all now the recommended defaults:
+  1. **Draw the spotlight on a FIXED overlay, never a `::after` on the target.**
+     The element-attached ring (`inset: 0`) slices through any content flush
+     with the box edge (a masthead eyebrow, caught on video), its breathing
+     box-shadow crowds the margins — and a `display: contents` anchor has NO
+     rect at all, so the halo silently draws nowhere. The overlay tracks the
+     target's `getBoundingClientRect` via rAF, outset ~6px, radius-matched
+     (`computed borderRadius + outset`). Jez's design call after comparing:
+     ONE clean 2px travelling line, no glow band, no scrim.
+  2. **A cue's anchor must EXIST when narrated.** A step that narrates content
+     living in sub-tabs/accordions points at elements not in the DOM — the
+     voice describes things the screen never shows (caught at 2:10 in a
+     recorded tour). Split such steps so each sub-surface is its own step, and
+     make the sub-state URL-drivable (`?tab=config&sub=people`) so the tour
+     reaches it by navigation. `onStepPage` already strips query strings, so
+     sub-tab navigation doesn't read as wandering.
+  3. **Hide the tour OFFER card below `md`.** On phones it sits on top of an
+     already-tight layout; keep the tour reachable via its `?tour` deep link.
+  Also: recorder parametrised per tour (`WALKABOUT_ENTRY`/`WALKABOUT_PREFIX`),
+  and the audio generator grew selective regen (`argv` step names) with cue
+  MERGE into the existing cues.gen.ts — without the merge, regenerating one
+  step's audio deletes every other step's cues.
 - **FieldProof** (1st, 2026-06-11) — the full version: segmented cues, moving
   spotlight, auto-advance, pause-on-wander, keyboard, `?tour=N` deep links,
   the ask-the-app companion.
@@ -708,6 +731,47 @@ timestamped tracks, interleave segments — never overlapping).
   - **The owner controls it from wp-admin** — a "Site Guide" page: Turn on
     (renders the voice + enables), Turn off, re-record, and the question log.
     The build leaves it ready-but-off; one click makes it live.
+- **Clinical case-management app — Phase 1 in-app tour** (9th, 2026-06-15, the
+  same healthcare host as the 7th adopter, which had taken the recorder half
+  only and deferred the onboarding tour). Now the **full Phase 1** on a shadcn
+  host (React 19 + Hono + Vite + Cloudflare Workers, D1+Drizzle): 6 steps on the
+  clinical-staff journey (case board → a case → comms engine → calendar → PROMs/
+  outcomes → closing), segmented cues + moving spotlight + auto-advance + pause-
+  on-wander + keyboard + `?tour=N`. Restart from the dashboard footer. Lessons
+  folded back:
+  - **Per-tenant `--primary` halo lands its strongest proof yet.** This host
+    sets `--primary` dynamically per clinic at runtime (a branding hook writes
+    `hsl(...)` onto `:root`), so keying the halo's ring + glow off `var(--primary)`
+    means the halo paints each clinic's brand with ZERO tour edits. Verified live:
+    the seeded clinic's `--primary` computed to a dark navy and the halo's
+    `--tour-ring` rendered a navy blend mid-draw — never the template's green.
+    The conclusion sharpens the RightCover/Pod-Slab lesson: on a host that
+    re-themes per tenant at runtime, the `--primary`-keyed halo isn't just
+    reskin-proof, it's multi-tenant-correct for free.
+  - **Same-path consecutive steps need a runtime path token.** Three of the six
+    steps (the case, its comms engine, its outcomes) live on ONE single-scroll
+    detail page at `/section/:id` and only differ by which section they
+    spotlight — but the tour can't know a real record id at build time. A
+    `:id`-style token in the step path is resolved ONCE at tour-start (fetch the
+    most recent record, best-effort) and held in a ref so the narrate effect's
+    deps stay `[i]` only; a missing record falls the case steps back to the list
+    board so the tour never dead-ends. The wander-guard's `i`-in-deps fix
+    (Zoomtrail) is load-bearing here: steps 2/3/5 share the resolved path, so
+    without `i` the second same-path step's arrival never re-marks.
+  - **Guard `localStorage` in the seen/mark helpers.** The tour mounts in the
+    app shell, which is exercised by a large unit-test suite whose harness
+    doesn't always stub a full `Storage`. `tourSeen()`/`markTour()` calling
+    `localStorage.getItem` unguarded crashed the shell's entire test file (20
+    tests). Wrap both in try/catch (treat absent storage as "unseen" / skip
+    persisting) — the shell must never crash because a test stub lacks `getItem`.
+  - **Local headless verify beats the deferred-auth dance.** better-auth with
+    sign-up disabled blocks the obvious test login. Rather than stand up the full
+    storageState capture, ran the whole check LOCALLY: migrate + seed local D1,
+    flip `DISABLE_REGISTRATION=false` in `.dev.vars` (gitignored), sign up a test
+    admin via the auth API, set its role in D1, then drive Playwright with a REAL
+    `.click()` on Start (the trusted gesture that grants autoplay). Proved all six
+    steps auto-advance hands-free, navigate to the right page, light the right
+    anchor, the last step holds for Finish, and the footer restart is wired.
 
 ## Where it's going next
 
