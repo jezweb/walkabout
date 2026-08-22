@@ -515,8 +515,51 @@ version; for high-stakes final cuts, a critique round is a sensible optional
 polish step. Two-voice narration is also possible later (generate two
 timestamped tracks, interleave segments — never overlapping).
 
+## Recording the PHONE side of an offline-first PWA (earned 2026-08-22)
+
+Demo clips of a field-capture PWA at phone viewport, as a real signed-in
+operator, fully headless. Four lessons that each cost a re-take:
+
+1. **Bootstrap the session straight into IndexedDB, and unregister service
+   workers in the same breath.** Typing a login credential into a field on
+   camera is wrong twice (it films a credential, and login isn't the story),
+   so the recorder writes the session object into the app's own IDB meta
+   store before first load. And a precached SW serves YESTERDAY'S bundle —
+   the verification trap, except now it's on film. Both live in the
+   recorder's sign-in hook, keyed per-demo (`session: 'field'`).
+2. **Give headless Chrome a believable camera.** A scanner UI's honest
+   "camera not available — type the code" fallback reads as an ERROR on
+   film while the narration says "they scan the sticker". Launch with
+   `--use-fake-device-for-media-stream` +
+   `--use-file-for-fake-video-capture=<y4m>` where the y4m is ffmpeg-looped
+   from a real photo of the thing being scanned — the viewfinder then shows
+   a believable scene under the scan reticle. y4m is uncompressed (tens of
+   MB): generate into the OS temp dir on demand, never commit one.
+3. **Strip the AI-verdict path from the demo fixture, and fake the
+   geolocation.** Headless conditions (no GPS, a photo of the wrong thing)
+   land in the app's fail-closed review path BY DESIGN — and a clip
+   narrating success while the screen says "flagged" teaches the wrong
+   thing. The demo project's config drops the verdict layer (record-only),
+   and the context gets `geolocation` + permission so location-aware UI
+   doesn't warn on camera. The claim the clip makes shrinks to match.
+4. **Demos that WRITE need seed / reset / cleanup as scripts, and cleanup's
+   last act is printing the audit log for the recording window.** Takes are
+   not idempotent when a capture mutates state (a visited flag flips the
+   confirm button's label, and the second take's locator misses) — reset
+   between takes. Collect blob-store keys BEFORE deleting the rows that are
+   their only pointers, or the bytes orphan forever. And the audit printout
+   is not ceremony: on its first run it caught a fixture the take sequence
+   had published and left live. Stamp the audit window at the START of
+   seeding, or setup rows fall outside it.
+
 ## Adopters
 
+- **FieldProof** (2026-08-22 additions) — per-demo `viewport`, `session`
+  and `geolocation` on the demo spec; the phone-PWA recording lessons above;
+  plus vehicle-module and core-capture clips recorded this way, including an
+  offline beat driven by `context.setOffline(true)` fired on a narration cue
+  ("watch — this one is captured in a dead zone") and released two segments
+  later so the queue visibly drains on camera.
 - **Stayproof** (2026-08-17, supervisor + cleaner tours) — three lessons from
   Jez's video-review pass, all now the recommended defaults:
   1. **Draw the spotlight on a FIXED overlay, never a `::after` on the target.**
