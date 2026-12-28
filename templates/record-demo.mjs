@@ -78,7 +78,7 @@ const DEMOS = {
           const input = page.locator('[data-tour="lookup"] input');
           await input.scrollIntoViewIfNeeded();
           await input.click();
-          await input.pressSequentially('Lurline', { delay: 140 });
+          await input.pressSequentially('Example', { delay: 140 });
         },
       },
       {

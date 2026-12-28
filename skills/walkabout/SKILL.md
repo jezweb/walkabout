@@ -25,9 +25,9 @@ and records itself.
 All templates live in `${CLAUDE_PLUGIN_ROOT}/templates/` (this plugin's
 `templates/` dir) — FieldProof's REAL working files, worked examples not
 scaffolds. Read them, transplant them, adapt names/paths/styling to the host
-app. The deep reference (design rationale, full gotcha list, adopter notes) is
+app. The deep reference (design rationale, full gotcha list, lessons) is
 `${CLAUDE_PLUGIN_ROOT}/docs/pattern.md` (also at github.com/jezweb/walkabout) —
-update it when you learn something new, and add the app to its Adopters list.
+add a lesson when you learn one, and never name the app it came from.
 
 ## Phase 1 — the tour
 
@@ -39,7 +39,7 @@ navy app and the halo is green, invisibly wrong until mid-tour. Key the ring +
 glow off `--primary` instead (`color-mix(in srgb, var(--primary) 55%, white)`
 while the line draws, settling to `var(--primary)`; glow = `var(--primary)`):
 the halo then brands itself AND survives a later reskin untouched. Proven on
-RightCover — a navy rebrand recoloured the halo for free, zero tour edits,
+a real rebrand: it recoloured the halo for free, zero tour edits,
 because it referenced `--primary`. (`@property` initial-value can't take a
 `var()`, so leave that neutral — only the keyframes need the token.) Then:
 
@@ -155,7 +155,7 @@ Also set `STEPS` in `record-tour.mjs` to the app's step count (it's hardcoded).
   (390×844 → 9:16 Shorts). The same specs yield GIF slices and
   reproducible screenshots for written guides.
 
-**Make the change visible (earned on WPTutor, 2026-06):** a static screenshot of a *small* change
+**Make the change visible:** a static screenshot of a *small* change
 reads poorly — the eye can't find what moved. For any step where something changes, prefer a **GIF**
 (motion shows it) and **crop the GIF to the action region** so the change FILLS the frame instead of
 being a few pixels in a busy UI. And the subtle one: **navigation/click steps need the recorder to
@@ -163,7 +163,7 @@ hover-and-pause on the target before clicking** — otherwise the click fires st
 and there's no clean, croppable moment of "here's what you press". Edit steps show the *change*; nav
 steps must show the *click*.
 
-**Give the click a visible cursor — and inject it into the target's own frame (WPTutor, 2026-06-17):**
+**Give the click a visible cursor — and inject it into the target's own frame:**
 headless screencast renders **no mouse pointer**, so even a hover-pause shows nothing pointing at the
 target. Inject a synthetic ring + arrow cursor on the element, hold a beat, pulse, then act — now the
 "press here" moment is real. The trap that cost the most: **a top-document overlay gets painted OVER by
@@ -176,7 +176,7 @@ page, then navigate. Caveat: actions fire on a **fixed narration clock**, so a s
 visual behind the audio (re-record for a fast load); full-width targets ring as a wide band, not a
 spotlight — compact targets read best.
 
-**Two more GIF lessons (WPTutor, 2026-06-18):** (1) **A looping GIF gives no sense of where it starts** —
+**Two more GIF lessons:** (1) **A looping GIF gives no sense of where it starts** —
 bake a thin progress bar along the bottom that sweeps left→right and snaps back at the loop, so the viewer
 can tell the beginning. Slow playback a touch (`setpts 1.3`) and sample more frames (≈12fps) so the action
 is followable, not a blur. (2) **Don't let a loading splash fill a step's GIF** — when the app is still
@@ -201,14 +201,13 @@ audit confirms the pixels. Full pattern + the proven weaknesses in
 
 ## When you're done
 
-- Add the app to the Adopters list in `docs/pattern.md`, with anything new
-  you learned (gotchas earned there compound across every future adopter).
-  **This is a PUBLIC repo — anonymise.** Contribute the generalisable pattern
+- Add anything new you learned to the lessons list in `docs/pattern.md`. Never
+  add the app itself. **This is a PUBLIC repo — anonymise.** Contribute the generalisable pattern
   only; never commit project/client specifics (client or company names,
   internal product names, hostnames/URLs, account/zone IDs, tokens, secrets,
   real emails, file paths, schema/table names). Describe the app by its shape
-  ("a Cloudflare Workers BI app", "a private healthcare client", "a shadcn
-  host"), as the Adopters list already does. The lesson is the gift; the
+  ("a Cloudflare Workers BI app", "a multi-tenant dashboard", "a shadcn
+  host"), as the lessons list already does. The lesson is the gift; the
   client's identity is not yours to share.
 - Tell the owner the one-command re-record story: app changed → re-run the
   script → fresh video. Stale demos are now a choice.
