@@ -104,7 +104,7 @@ function cuesForStep(step: (typeof TOUR_STEPS)[number]): TourCue[] {
  * so the wander guard mis-pauses (and with the wrong effect deps, hard-hangs);
  * drilling into a detail within the same section (a list → one row) should also
  * not count as wandering. Router apps only — a tabbed/desktop host compares a
- * `tab` prop with exact equality instead (see the Zoomtrail adopter note).
+ * `tab` prop with exact equality instead (see the desktop-app lessons in docs/pattern.md).
  */
 function onStepPage(pathname: string, stepPath: string): boolean {
   return pathname === stepPath || pathname.startsWith(stepPath + '/');
@@ -228,7 +228,7 @@ export function Tour({
     // `i` must be a dep: consecutive steps can share a path/tab, and without
     // it this effect never re-runs to re-mark arrival after the narrate
     // effect reset arrivedRef — wander pause is silently dead for the second
-    // step (found on Zoomtrail, steps 4+5 both on the Library tab).
+    // step (found when two steps shared a tab).
   }, [i, location.pathname, step.path, paused]);
 
   const wandered = !onStepPage(location.pathname, step.path);

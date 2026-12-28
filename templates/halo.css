@@ -10,7 +10,7 @@
    and `tour-breathe` glow from the host's `--primary` token instead of
    hardcoding — `color-mix(in srgb, var(--primary) 55%, white)` while drawing,
    settling to `var(--primary)`; glow = `var(--primary)`. Then the halo brands
-   itself and survives a later reskin untouched (proven on RightCover). The
+   itself and survives a later reskin untouched (proven on a real rebrand). The
    `@property --tour-ring` initial-value must stay a literal colour — it can't
    reference `var()` — but it only shows for a frame before the keyframe runs. */
 @property --tour-sweep {
